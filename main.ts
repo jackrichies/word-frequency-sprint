@@ -1,7 +1,8 @@
 // Top-10 word frequency, least CPU wins.
 // Input bytes are only lowercase a-z plus space/tab/LF/CR, so a byte
 // above 32 is a letter and anything else separates words.
-// Two exact counting paths, chosen by sampling the head of the file:
+// Two exact counting paths, chosen by sampling the head of the file
+// (small inputs also start from a smaller table to skip allocation):
 // normal prose packs each word of up to 12 letters into two 5-bit-per
 // -letter integers (zero padded, so numeric order is lexicographic);
 // very long words go through a byte hash table with exact comparison.
@@ -23,9 +24,9 @@ let answer = '';
 
 if (spaces > 0 && letters > spaces * 15) {
   // Long-word regime: open-addressing table over the raw bytes.
-  let cap = 16384;
+  let cap = n < 65536 ? 1024 : 16384;
   let mask = cap - 1;
-  let shift = 18;
+  let shift = n < 65536 ? 22 : 18;
   let limit = (cap * 7) / 10;
   let hashes = new Int32Array(cap);
   let starts = new Int32Array(cap);
@@ -154,9 +155,9 @@ if (spaces > 0 && letters > spaces * 15) {
   // by the packed pair; longer words (rare here) fall back to a Map.
   const direct = new Int32Array(32768);
   const touched = [];
-  let cap = 16384;
+  let cap = n < 65536 ? 1024 : 16384;
   let mask = cap - 1;
-  let shift = 18;
+  let shift = n < 65536 ? 22 : 18;
   let limit = (cap * 7) / 10;
   let keyLo = new Int32Array(cap);
   let keyHi = new Int32Array(cap);
